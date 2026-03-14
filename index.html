@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Our Class Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0f0e17;
+    --surface: #1a1928;
+    --card: #201f30;
+    --accent: #e8c547;
+    --accent2: #7b6cf6;
+    --accent3: #4ecdc4;
+    --text: #fffffe;
+    --muted: #a7a9be;
+    --border: rgba(255,255,255,0.08);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* HERO */
+  header {
+    text-align: center;
+    padding: 60px 24px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(123,108,246,0.25) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  header .year-badge {
+    display: inline-block;
+    background: rgba(232,197,71,0.12);
+    color: var(--accent);
+    border: 1px solid rgba(232,197,71,0.3);
+    padding: 4px 14px;
+    border-radius: 100px;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 12px;
+  }
+  header h1 span { color: var(--accent2); }
+  header p {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* NAV TABS */
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 24px 40px;
+    flex-wrap: wrap;
+  }
+  nav button {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 10px 24px;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  nav button:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+  nav button.active {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: #fff;
+  }
+
+  /* SECTIONS */
+  .section { display: none; padding: 0 24px 80px; max-width: 900px; margin: 0 auto; }
+  .section.active { display: block; animation: fadeUp 0.35s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+  /* SECTION TITLES */
+  .section-header { margin-bottom: 32px; }
+  .section-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    margin-bottom: 6px;
+  }
+  .section-header p { color: var(--muted); font-size: 14px; }
+
+  /* ===== SECTION 1: CURRICULUM ===== */
+  .progress-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-card .val {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--accent);
+  }
+  .stat-card .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .week-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .week-card:hover { border-color: rgba(123,108,246,0.4); }
+  .week-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .week-header-left { display: flex; align-items: center; gap: 14px; }
+  .week-num {
+    background: rgba(123,108,246,0.15);
+    color: var(--accent2);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+  .week-title { font-size: 15px; font-weight: 500; }
+  .week-date { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .week-progress-bar {
+    width: 80px;
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .week-progress-fill {
+    height: 100%;
+    background: var(--accent2);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+  .chevron { font-size: 18px; color: var(--muted); transition: transform 0.25s; flex-shrink: 0; margin-left: 8px; }
+  .week-card.open .chevron { transform: rotate(180deg); }
+
+  .week-body {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid var(--border);
+  }
+  .week-card.open .week-body { display: block; }
+  .week-topics { color: var(--muted); font-size: 14px; line-height: 1.7; margin: 14px 0; }
+  .week-topics ul { padding-left: 18px; }
+  .week-topics li { margin-bottom: 4px; }
+  .drive-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(78,205,196,0.1);
+    border: 1px solid rgba(78,205,196,0.3);
+    color: var(--accent3);
+    padding: 8px 16px;
+    border-radius: 100px;
+    font-size: 13px;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .drive-link:hover { background: rgba(78,205,196,0.2); }
+
+  /* ===== SECTION 2: SUBJECTS ===== */
+  .subjects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .subject-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .subject-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .subject-card.c1::before { background: var(--accent2); }
+  .subject-card.c2::before { background: var(--accent); }
+  .subject-card.c3::before { background: var(--accent3); }
+  .subject-card.c4::before { background: #f7797d; }
+  .subject-card.c5::before { background: #a8edea; }
+  .subject-card:hover { border-color: rgba(255,255,255,0.18); transform: translateY(-2px); }
+  .subject-icon { font-size: 24px; margin-bottom: 10px; }
+  .subject-name { font-size: 16px; font-weight: 500; margin-bottom: 6px; }
+  .subject-desc { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
+  .subject-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag-btn {
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .tag-btn:hover { border-color: rgba(255,255,255,0.25); color: var(--text); }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 28px;
+    animation: fadeUp 0.25s ease;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+  .modal h3 { font-family: 'Playfair Display', serif; font-size: 22px; }
+  .modal-close { background: none; border: none; color: var(--muted); font-size: 22px; cursor: pointer; line-height: 1; }
+  .modal-close:hover { color: var(--text); }
+  .modal-section { margin-bottom: 20px; }
+  .modal-section h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
+  .modal-section p { font-size: 14px; line-height: 1.7; color: #ccc; }
+  .exam-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .exam-item a { color: var(--accent3); text-decoration: none; }
+  .exam-item a:hover { text-decoration: underline; }
+
+  /* ===== SECTION 3: PRAYERS ===== */
+  .prayers-intro {
+    background: linear-gradient(135deg, rgba(123,108,246,0.12), rgba(78,205,196,0.08));
+    border: 1px solid rgba(123,108,246,0.2);
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .prayers-intro p { color: var(--muted); font-size: 14px; line-height: 1.7; }
+  .prayer-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .prayer-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 80px; height: 80px;
+    background: radial-gradient(circle, rgba(232,197,71,0.08), transparent 70%);
+    pointer-events: none;
+  }
+  .prayer-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .prayer-title { font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 10px; }
+  .prayer-text { font-size: 14px; color: var(--muted); line-height: 1.8; font-style: italic; }
+  .prayer-arabic { font-size: 18px; color: var(--text); line-height: 2; text-align: right; margin-bottom: 10px; direction: rtl; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 32px 24px;
+    color: var(--muted);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ===== CUSTOMIZATION GUIDE COMMENT =====
+     To add a new week:
+     1. Copy a <div class="week-card"> block in Section 1
+     2. Update the week number, title, date, topics, and Drive link
+     3. Update the progress bar width (e.g. style="width:75%")
+     4. Update the stat cards at the top (weeks completed, % covered)
+
+     To add a new subject:
+     1. Copy a <div class="subject-card"> block in Section 2
+     2. Update the name, description, and exam links
+     3. Cycle through color classes: c1, c2, c3, c4, c5
+
+     To add a new prayer:
+     1. Copy a <div class="prayer-card"> block in Section 3
+     2. Update the label, title, and prayer text
+  ===== */
+</style>
+</head>
+<body>
+
+<header>
+  <div class="year-badge">Academic Year 2024 – 2025</div>
+  <h1>Our Class <span>Hub</span></h1>
+  <p>Your one-stop space for curriculum, subjects, and spiritual support.</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showSection('curriculum', this)">📚 Curriculum</button>
+  <button onclick="showSection('subjects', this)">🎓 Subjects</button>
+  <button onclick="showSection('prayers', this)">🤲 Prayers</button>
+</nav>
+
+<!-- ===== SECTION 1: CURRICULUM ===== -->
+<section class="section active" id="curriculum">
+  <div class="section-header">
+    <h2>Weekly Curriculum</h2>
+    <p>Click any week to see what was covered and access the materials.</p>
+  </div>
+
+  <div class="progress-summary">
+    <div class="stat-card"><div class="val" id="weeks-done">3</div><div class="lbl">Weeks Completed</div></div>
+    <div class="stat-card"><div class="val">12</div><div class="lbl">Total Weeks</div></div>
+    <div class="stat-card"><div class="val">25%</div><div class="lbl">Curriculum Covered</div></div>
+  </div>
+
+  <!-- WEEK 1 -->
+  <div class="week-card" onclick="toggleWeek(this)">
+    <div class="week-header">
+      <div class="week-header-left">
+        <span class="week-num">Week 1</span>
+        <div>
+          <div class="week-title">Introduction & Foundations</div>
+          <div class="week-date">Sep 2 – Sep 6, 2024</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="week-progress-bar"><div class="week-progress-fill" style="width:100%"></div></div>
+        <span class="chevron">›</span>
+      </div>
+    </div>
+    <div class="week-body">
+      <div class="week-topics">
+        <ul>
+          <li>Course overview and objectives</li>
+          <li>Introduction to key concepts</li>
+          <li>Required textbooks and references</li>
+          <li>Assessment structure explained</li>
+        </ul>
+      </div>
+      <a href="https://drive.google.com/your-link-here" target="_blank" class="drive-link">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Open Week 1 Materials on Drive
+      </a>
+    </div>
+  </div>
+
+  <!-- WEEK 2 -->
+  <div class="week-card" onclick="toggleWeek(this)">
+    <div class="week-header">
+      <div class="week-header-left">
+        <span class="week-num">Week 2</span>
+        <div>
+          <div class="week-title">Core Principles – Part I</div>
+          <div class="week-date">Sep 9 – Sep 13, 2024</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="week-progress-bar"><div class="week-progress-fill" style="width:100%"></div></div>
+        <span class="chevron">›</span>
+      </div>
+    </div>
+    <div class="week-body">
+      <div class="week-topics">
+        <ul>
+          <li>Chapter 2: Core frameworks</li>
+          <li>Practical problem-solving methods</li>
+          <li>Class exercises and group work</li>
+        </ul>
+      </div>
+      <a href="https://drive.google.com/your-link-here" target="_blank" class="drive-link">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Open Week 2 Materials on Drive
+      </a>
+    </div>
+  </div>
+
+  <!-- WEEK 3 -->
+  <div class="week-card" onclick="toggleWeek(this)">
+    <div class="week-header">
+      <div class="week-header-left">
+        <span class="week-num">Week 3</span>
+        <div>
+          <div class="week-title">Core Principles – Part II</div>
+          <div class="week-date">Sep 16 – Sep 20, 2024</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="week-progress-bar"><div class="week-progress-fill" style="width:100%"></div></div>
+        <span class="chevron">›</span>
+      </div>
+    </div>
+    <div class="week-body">
+      <div class="week-topics">
+        <ul>
+          <li>Deep dive into Chapter 3</li>
+          <li>Case studies and analysis</li>
+          <li>Quiz review</li>
+        </ul>
+      </div>
+      <a href="https://drive.google.com/your-link-here" target="_blank" class="drive-link">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Open Week 3 Materials on Drive
+      </a>
+    </div>
+  </div>
+
+  <!-- UPCOMING WEEK (locked style) -->
+  <div class="week-card" style="opacity:0.45;">
+    <div class="week-header" style="cursor:default;">
+      <div class="week-header-left">
+        <span class="week-num" style="background:rgba(255,255,255,0.05);color:var(--muted);">Week 4</span>
+        <div>
+          <div class="week-title">Coming Soon</div>
+          <div class="week-date">Sep 23 – Sep 27, 2024</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="week-progress-bar"><div class="week-progress-fill" style="width:0%"></div></div>
+        <span style="font-size:13px;color:var(--muted);">🔒</span>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ===== SECTION 2: SUBJECTS ===== -->
+<section class="section" id="subjects">
+  <div class="section-header">
+    <h2>Subjects</h2>
+    <p>Browse summaries and past exams for each subject.</p>
+  </div>
+  <div class="subjects-grid">
+
+    <div class="subject-card c1" onclick="openModal('modal-s1')">
+      <div class="subject-icon">🧪</div>
+      <div class="subject-name">Subject 1 — e.g. Biology</div>
+      <div class="subject-desc">Covers cell biology, genetics, physiology, and core life science concepts.</div>
+      <div class="subject-actions">
+        <span class="tag-btn">Summary</span>
+        <span class="tag-btn">Past Exams</span>
+      </div>
+    </div>
+
+    <div class="subject-card c2" onclick="openModal('modal-s2')">
+      <div class="subject-icon">⚗️</div>
+      <div class="subject-name">Subject 2 — e.g. Chemistry</div>
+      <div class="subject-desc">Organic, inorganic, and physical chemistry fundamentals and lab techniques.</div>
+      <div class="subject-actions">
+        <span class="tag-btn">Summary</span>
+        <span class="tag-btn">Past Exams</span>
+      </div>
+    </div>
+
+    <div class="subject-card c3" onclick="openModal('modal-s3')">
+      <div class="subject-icon">📐</div>
+      <div class="subject-name">Subject 3 — e.g. Mathematics</div>
+      <div class="subject-desc">Calculus, algebra, statistics, and applied mathematical methods.</div>
+      <div class="subject-actions">
+        <span class="tag-btn">Summary</span>
+        <span class="tag-btn">Past Exams</span>
+      </div>
+    </div>
+
+    <div class="subject-card c4" onclick="openModal('modal-s4')">
+      <div class="subject-icon">💻</div>
+      <div class="subject-name">Subject 4 — e.g. Computer Science</div>
+      <div class="subject-desc">Algorithms, data structures, programming paradigms, and systems design.</div>
+      <div class="subject-actions">
+        <span class="tag-btn">Summary</span>
+        <span class="tag-btn">Past Exams</span>
+      </div>
+    </div>
+
+    <div class="subject-card c5" onclick="openModal('modal-s5')">
+      <div class="subject-icon">📖</div>
+      <div class="subject-name">Subject 5 — e.g. English</div>
+      <div class="subject-desc">Academic writing, literary analysis, research methods, and communication.</div>
+      <div class="subject-actions">
+        <span class="tag-btn">Summary</span>
+        <span class="tag-btn">Past Exams</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== SECTION 3: PRAYERS ===== -->
+<section class="section" id="prayers">
+  <div class="section-header">
+    <h2>Prayers & Supplications</h2>
+    <p>For exams, studying, and seeking knowledge.</p>
+  </div>
+
+  <div class="prayers-intro">
+    <p>May Allah grant us beneficial knowledge, make our studies easy, and bless our efforts. 🤍</p>
+  </div>
+
+  <div class="prayer-card">
+    <div class="prayer-label">Before Studying</div>
+    <div class="prayer-title">Dua for Seeking Knowledge</div>
+    <div class="prayer-arabic">رَبِّ زِدْنِي عِلْمًا</div>
+    <div class="prayer-text">"Rabbi zidni 'ilma" — My Lord, increase me in knowledge. (Surah Ta-Ha, 20:114)</div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="prayer-label">Before an Exam</div>
+    <div class="prayer-title">Dua for Clarity & Focus</div>
+    <div class="prayer-arabic">اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا، وَأَنْتَ تَجْعَلُ الحَزْنَ إِذَا شِئْتَ سَهْلًا</div>
+    <div class="prayer-text">"Allahumma la sahla illa ma ja'altahu sahla, wa anta taj'alul hazna idha shi'ta sahla" — O Allah, nothing is easy except what You make easy, and You make difficulty easy when You will.</div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="prayer-label">When Feeling Overwhelmed</div>
+    <div class="prayer-title">Dua for Ease in Hardship</div>
+    <div class="prayer-arabic">حَسْبُنَا اللَّهُ وَنِعْمَ الوَكِيلُ</div>
+    <div class="prayer-text">"Hasbunallahu wa ni'mal wakeel" — Allah is sufficient for us, and He is the best Disposer of affairs. (Surah Al-Imran, 3:173)</div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="prayer-label">For Memory & Retention</div>
+    <div class="prayer-title">Dua for a Strong Memory</div>
+    <div class="prayer-arabic">اللَّهُمَّ انْفَعْنِي بِمَا عَلَّمْتَنِي، وَعَلِّمْنِي مَا يَنْفَعُنِي، وَزِدْنِي عِلْمًا</div>
+    <div class="prayer-text">"Allahumma infa'ni bima 'allamtani, wa 'allimni ma yanfa'uni, wa zidni 'ilma" — O Allah, benefit me with what You have taught me, teach me what will benefit me, and increase me in knowledge.</div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="prayer-label">After an Exam</div>
+    <div class="prayer-title">Dua of Gratitude & Trust</div>
+    <div class="prayer-arabic">الحَمْدُ لِلَّهِ عَلَى كُلِّ حَالٍ</div>
+    <div class="prayer-text">"Alhamdulillahi 'ala kulli hal" — All praise is due to Allah in every circumstance. Whatever the result, you tried your best.</div>
+  </div>
+
+</section>
+
+<!-- ===== MODALS ===== -->
+<div class="modal-overlay" id="modal-s1" onclick="closeModalOutside(event, 'modal-s1')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🧪 Subject 1 — Biology</h3>
+      <button class="modal-close" onclick="closeModal('modal-s1')">×</button>
+    </div>
+    <div class="modal-section">
+      <h4>Summary</h4>
+      <p>This subject covers the fundamental principles of life science: cell biology (structure, organelles, mitosis/meiosis), genetics (Mendelian laws, DNA/RNA, protein synthesis), and human physiology (organ systems, homeostasis). Focus on understanding processes, not just memorizing terms.</p>
+    </div>
+    <div class="modal-section">
+      <h4>Key Topics</h4>
+      <p>Cell division · Nucleic acids · Enzyme kinetics · Cardiovascular system · Immune response · Genetics and heredity</p>
+    </div>
+    <div class="modal-section">
+      <h4>Past Exams</h4>
+      <div class="exam-item"><span>Final Exam 2023</span><a href="#">Download PDF</a></div>
+      <div class="exam-item"><span>Midterm 2023</span><a href="#">Download PDF</a></div>
+      <div class="exam-item"><span>Final Exam 2022</span><a href="#">Download PDF</a></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-s2" onclick="closeModalOutside(event, 'modal-s2')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>⚗️ Subject 2 — Chemistry</h3>
+      <button class="modal-close" onclick="closeModal('modal-s2')">×</button>
+    </div>
+    <div class="modal-section">
+      <h4>Summary</h4>
+      <p>Covers organic chemistry (functional groups, reactions, mechanisms), physical chemistry (thermodynamics, kinetics, equilibrium), and practical lab skills. Strong emphasis on reaction prediction and balancing equations.</p>
+    </div>
+    <div class="modal-section">
+      <h4>Key Topics</h4>
+      <p>Organic reactions · Acid-base equilibria · Electrochemistry · Thermodynamics · Stereochemistry · Spectroscopy</p>
+    </div>
+    <div class="modal-section">
+      <h4>Past Exams</h4>
+      <div class="exam-item"><span>Final Exam 2023</span><a href="#">Download PDF</a></div>
+      <div class="exam-item"><span>Midterm 2023</span><a href="#">Download PDF</a></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-s3" onclick="closeModalOutside(event, 'modal-s3')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📐 Subject 3 — Mathematics</h3>
+      <button class="modal-close" onclick="closeModal('modal-s3')">×</button>
+    </div>
+    <div class="modal-section">
+      <h4>Summary</h4>
+      <p>Covers differential and integral calculus, linear algebra, probability theory, and applied statistics. Emphasis on problem-solving techniques and proofs.</p>
+    </div>
+    <div class="modal-section">
+      <h4>Key Topics</h4>
+      <p>Limits & derivatives · Integration techniques · Matrices · Differential equations · Probability distributions</p>
+    </div>
+    <div class="modal-section">
+      <h4>Past Exams</h4>
+      <div class="exam-item"><span>Final Exam 2023</span><a href="#">Download PDF</a></div>
+      <div class="exam-item"><span>Midterm 2023</span><a href="#">Download PDF</a></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-s4" onclick="closeModalOutside(event, 'modal-s4')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>💻 Subject 4 — Computer Science</h3>
+      <button class="modal-close" onclick="closeModal('modal-s4')">×</button>
+    </div>
+    <div class="modal-section">
+      <h4>Summary</h4>
+      <p>Introduces algorithms, data structures, complexity analysis, OOP principles, and systems design. Hands-on coding exercises in Python/Java.</p>
+    </div>
+    <div class="modal-section">
+      <h4>Key Topics</h4>
+      <p>Big-O notation · Sorting algorithms · Trees & graphs · OOP · Recursion · Databases basics</p>
+    </div>
+    <div class="modal-section">
+      <h4>Past Exams</h4>
+      <div class="exam-item"><span>Final Exam 2023</span><a href="#">Download PDF</a></div>
+      <div class="exam-item"><span>Midterm 2023</span><a href="#">Download PDF</a></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-s5" onclick="closeModalOutside(event, 'modal-s5')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📖 Subject 5 — English</h3>
+      <button class="modal-close" onclick="closeModal('modal-s5')">×</button>
+    </div>
+    <div class="modal-section">
+      <h4>Summary</h4>
+      <p>Develops academic writing, critical reading, and literary analysis skills. Students learn essay structure, argumentation, citations, and research methodology.</p>
+    </div>
+    <div class="modal-section">
+      <h4>Key Topics</h4>
+      <p>Essay writing · Thesis development · Literary devices · Research skills · Grammar review</p>
+    </div>
+    <div class="modal-section">
+      <h4>Past Exams</h4>
+      <div class="exam-item"><span>Final Exam 2023</span><a href="#">Download PDF</a></div>
+      <div class="exam-item"><span>Midterm 2023</span><a href="#">Download PDF</a></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Made with 🤍 for our class &nbsp;·&nbsp; Update this file to add weeks, subjects & prayers
+</footer>
+
+<script>
+  function showSection(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+  function toggleWeek(card) {
+    card.classList.toggle('open');
+  }
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function closeModalOutside(e, id) {
+    if (e.target === document.getElementById(id)) closeModal(id);
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.open').forEach(m => {
+        m.classList.remove('open');
+        document.body.style.overflow = '';
+      });
+    }
+  });
+</script>
+</body>
+</html>
